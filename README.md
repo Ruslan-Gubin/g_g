@@ -1,16 +1,9 @@
-# Question Card Component Library
+# Компонент вопросов
 
-## Overview
-
-This project is a React-based question card component library designed for educational platforms, quizzes, or assessment systems. It provides a modular and reusable solution for displaying interactive questions with multiple-choice answers, explanations, and rich text content.
-
-## Project Structure
+## Структура
 
 ```
-gg/
-├── README.md
-├── .git/
-└── question-card/
+  question-card/
     ├── AnswerList.tsx
     ├── Explanation.tsx
     ├── Question.tsx
@@ -19,152 +12,134 @@ gg/
     └── QuestionTipTap.tsx
 ```
 
-### Components
+### Компоненты
 
-#### 1. QuestionCard.tsx (Main Component)
+#### 1. Question.tsx
 
-The main container component that orchestrates all other components. It manages the state and handles form submission for question interactions.
+Основной контейнерный компонент, который координирует все остальные компоненты. Он управляет состоянием и обрабатывает отправку формы для взаимодействия с вопросами.
 
-**Props:**
-- `questionTipTap`: String containing the question content in TipTap format
-- `answerList`: Array of answer objects with `id` and `text` properties
-- `onSubmit`: Form event handler for submission
-- `onSelectAnswer`: Callback function for answer selection
-- `selectedAnswer`: Array of selected answer IDs
-- `disabled`: Boolean to disable interactions
-- `isChecked`: Boolean indicating if the question has been checked/submitted
+Компонент управляет несколькими состояниями:
+- Выбранные ответы (selectedAnswer)
+- Статус отправки (isLoading)
+- Состояние включения/отключения взаимодействия (disabled)
+- Статус проверки ответов (isChecked)
+
+- При смене questionId сбрасывает состояние selectedAnswer, isChecked, isLoading, isError.
+- если пользователь кликает очень быстро - для этого состояние isLoading, пока ответ не получили пользователь не пройдет дальше.
+
+#### 2. QuestionCard.tsx
+
+Не содержит логики, отображает что получает из пропс.
 
 #### 2. QuestionTipTap.tsx
 
-Displays the question content using TipTap editor capabilities. This component supports rich text formatting and complex content structures.
-
-**Props:**
-- `questionTipTap`: String containing the question content
+Отображает содержание вопроса с использованием возможностей редактора TipTap. Этот компонент содержит текст и сложные структуры содержания.
 
 #### 3. AnswerList.tsx
 
-Renders a list of checkboxes representing possible answers. Users can select one or multiple answers depending on the question type.
-
-**Props:**
-- `answerList`: Array of answer objects with `id` and `text` properties
-- `onSelectAnswer`: Callback function triggered when an answer is selected
-- `selectedAnswer`: Array of currently selected answer IDs
-- `disabled`: Boolean to disable answer selection
+Отображает список представляющих возможные ответы. Пользователи могут выбрать один или несколько ответов в зависимости от типа вопроса.
 
 #### 4. Explanation.tsx
 
-Displays the explanation for the question after it has been answered and checked.
-
-**Props:**
-- `explanation`: String containing the explanation text
+Отображает объяснение к вопросу после того, как он был отвечен и проверен.
 
 #### 5. QuestionAction.tsx
 
-Provides the action button for submitting answers or navigating to the next question.
+Обеспечивает кнопку действия для отправки ответов или перехода к следующему вопросу.
 
-**Props:**
-- `disabled`: Boolean to disable the button
-- `isChecked`: Boolean indicating if the question has been checked
 
-## Functionality
+### Модульность
 
-### Question Flow
+Каждый компонент имеет одну ответственность и может быть повторно использован независимо:
+- `QuestionTipTap` обрабатывает отображение содержания
+- `AnswerList` управляет выбором ответов
+- `Explanation` показывает обратную связь
+- `QuestionAction` контролирует навигацию
 
-1. **Display**: The question is displayed using the TipTap editor component
-2. **Selection**: Users can select one or multiple answers from the answer list
-3. **Submission**: Users click the "Проверить" (Check) button to submit their answers
-4. **Feedback**: After submission, the explanation is revealed and the button text changes to "Дальше" (Next)
 
-### State Management
-
-The component manages several states:
-- Selected answers
-- Submission status
-- Interaction enable/disable state
-- Answer checking status
-
-### Rich Content Support
-
-The QuestionTipTap component leverages TipTap technology to support:
-- Rich text formatting
-- Images
-- Tables
-- Code blocks
-- Mathematical expressions
-- And other advanced content types
-
-## Principles
-
-### Modularity
-
-Each component has a single responsibility and can be reused independently:
-- `QuestionTipTap` handles content display
-- `AnswerList` manages answer selection
-- `Explanation` shows feedback
-- `QuestionAction` controls navigation
-
-### Accessibility
-
-The components follow accessibility best practices:
-- Proper labeling of form elements
-- Keyboard navigation support
-- Semantic HTML structure
-
-### Flexibility
-
-The component design allows for:
-- Multiple answer selection
-- Different question types
-- Customizable content display
-- Integration with different state management solutions
-
-## Usage Example
+## Логика
 
 ```jsx
-import { QuestionCard } from './question-card/QuestionCard';
+export const Question = () => {
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isError, setIsError] = useState<boolean>(false);
+  const [isChecked, setIsChecked] = useState<boolean>(false);
+  const [selectedAnswer, setSelectedAnswer] = useState<number[]>([]);
 
-const MyQuizApp = () => {
-  const [selectedAnswers, setSelectedAnswers] = useState([]);
-  
-  const handleSelectAnswer = (id) => {
-    // Handle answer selection logic
+  const fetchAnswer = (selectedAnswer: number[]) => {
+    return new Promise((res) => {
+      console.log(selectedAnswer);
+      setTimeout(() => res("success"), 1000);
+    });
   };
-  
-  const handleSubmit = (event) => {
-    event.preventDefault();
-    // Handle form submission
+
+  const onCheckedAnswer = () => {
+    // тут проверяем на правильность ответа, если правильно setIsChecked(true) или показываем ошибку
+    setIsChecked(true);
+  };
+
+  const onSubmit: FormEventHandler = (e) => {
+    e.preventDefault();
+
+    if (!isChecked) {
+      onCheckedAnswer();
+      return;
+    }
+
+    setIsLoading(true);
+
+    fetchAnswer(selectedAnswer)
+      .then((response) => {
+        if (response === "success") {
+          // change next question
+          setSelectedAnswer([]);
+          setIsChecked(false);
+          if (isError) {
+            setIsError(false);
+          }
+        }
+      })
+      .catch((error) => {
+        console.error(error);
+        setIsError(true);
+      })
+      .finally(() => setIsLoading(false));
+  };
+
+  const onSelectAnswer = (id: number) => {
+    if (!isChecked) {
+      setSelectedAnswer((prev) =>
+        selectedAnswer.includes(id)
+          ? prev.filter((el) => el !== id)
+          : [...prev, id],
+      );
+    }
   };
 
   return (
-    <QuestionCard
-      questionTipTap={"What is the capital of France?"}
-      answerList={[
-        { id: 1, text: "London" },
-        { id: 2, text: "Paris" },
-        { id: 3, text: "Berlin" },
-        { id: 4, text: "Madrid" }
-      ]}
-      onSubmit={handleSubmit}
-      onSelectAnswer={handleSelectAnswer}
-      selectedAnswer={selectedAnswers}
-      disabled={false}
-      isChecked={false}
-    />
+    <div>
+      {isError && <div>Ошибка</div>}
+      {isLoading && <div>Загрузка...</div>}
+      <QuestionCard
+        onSubmit={onSubmit}
+        selectedAnswer={selectedAnswer}
+        onSelectAnswer={onSelectAnswer}
+        disabled={isLoading || !selectedAnswer.length}
+        questionTipTap={questionTipTap}
+        answerList={answerList}
+        isChecked={isChecked}
+      />
+    </div>
   );
 };
 ```
 
-## Internationalization
+### Edge cases и UX
 
-The interface is currently in Russian, with button labels like:
-- "Проверить" (Check)
-- "Дальше" (Next)
-
-The component structure allows for easy internationalization by parameterizing these strings.
-
-## Dependencies
-
-This project assumes the use of:
-- React for component architecture
-- TipTap for rich text editing capabilities
-- TypeScript for type safety
+Ответь списком, что покажет UI, если:
+- explanation отсутствует - Не показывать блок с объяснением, или показывать "Нет объяснения".
+- в stem только формулы - Отобразить формулы KaTeX без текста, или добавить placeholder.
+- в stem очень длинный текст - Сделать скролл внутри блока, или ограничить высоту.
+- KaTeX упал с ошибкой - Показать сообщение об ошибке, предложить сообщить о проблеме.
+- пользователь меняет ответ после check - после того как состояние isChecked список ответов сделать неактивными
+- пользователь в demo режиме - Заблюрить или скрыть объяснение, показывать подсказки.

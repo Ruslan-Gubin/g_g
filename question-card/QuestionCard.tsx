@@ -12,6 +12,7 @@ type Props = {
   selectedAnswer: number[];
   disabled: boolean;
   isChecked: boolean;
+explanation: string;
 };
 
 export const QuestionCard = ({
@@ -22,6 +23,7 @@ export const QuestionCard = ({
   selectedAnswer,
   disabled,
   isChecked,
+explanation,
 }: Props) => {
   return (
     <form onSubmit={onSubmit}>
@@ -32,7 +34,7 @@ export const QuestionCard = ({
         onSelectAnswer={onSelectAnswer}
         answerList={answerList}
       />
-      {isChecked && <Explanation explanation="explanation" />}
+      {isChecked && explanation && <Explanation explanation={explanation} />}
       <QuestionAction isChecked={isChecked} disabled={disabled} />
     </form>
   );

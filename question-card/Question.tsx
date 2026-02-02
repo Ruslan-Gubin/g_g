@@ -1,6 +1,15 @@
 import { type FormEventHandler, useState } from "react";
 import { QuestionCard } from "./QuestionCard";
 
+const questionTipTap = "Вопрос";
+
+const answerList = [
+  { id: 1, text: "Ответ 1" },
+  { id: 2, text: "Ответ 2" },
+  { id: 3, text: "Ответ 3" },
+  { id: 4, text: "Ответ 4" },
+];
+
 export const Question = () => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isError, setIsError] = useState<boolean>(false);
@@ -56,15 +65,6 @@ export const Question = () => {
     }
   };
 
-  const questionTipTap = "Вопрос";
-
-  const answerList = [
-    { id: 1, text: "Ответ 1" },
-    { id: 2, text: "Ответ 2" },
-    { id: 3, text: "Ответ 3" },
-    { id: 4, text: "Ответ 4" },
-  ];
-
   return (
     <div>
       {isError && <div>Ошибка</div>}
@@ -77,6 +77,7 @@ export const Question = () => {
         questionTipTap={questionTipTap}
         answerList={answerList}
         isChecked={isChecked}
+explanation='explanation'
       />
     </div>
   );
